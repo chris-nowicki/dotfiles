@@ -101,21 +101,26 @@ else
   curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_TAG/install.sh" |
     PROFILE=/dev/null bash
 fi
-set +e +u # nvm isn't written for `set -e -u`
+set +e +u +o pipefail # nvm breaks under `set -e -u -o pipefail`
 source "$NVM_DIR/nvm.sh"
 # Only install Node when there is none. Never change an existing default:
 # global npm tools live under one specific Node version.
 if [[ -z "$(ls -A "$NVM_DIR/versions/node" 2>/dev/null)" ]]; then
   nvm install --lts && nvm alias default "$(nvm version current)"
 fi
-nvm use default >/dev/null
-note "Node $(node -v) is the default"
+NVM_OK=0
+if nvm use default >/dev/null && [[ "$(command -v node)" == "$NVM_DIR"/* ]]; then
+  NVM_OK=1
+  note "Node $(node -v) is the default"
+else
+  print -P "    %F{yellow}couldn't switch to nvm's default Node — skipping global npm tools%f"
+fi
 
 # --- 5b. Global npm tools ---------------------------------------------------
 # npm-globals (both Macs) + npm-globals.<machine>: one package per line.
 # Installed into the default Node; anything already there is left alone.
 step "Global npm tools"
-for list in npm-globals "npm-globals.$MACHINE"; do
+(( NVM_OK )) && for list in npm-globals "npm-globals.$MACHINE"; do
   [[ -f "$DOTFILES/$list" ]] || continue
   for pkg in ${(f)"$(grep -Ev '^[[:space:]]*(#|$)' "$DOTFILES/$list")"}; do
     if npm ls -g --depth=0 "$pkg" >/dev/null 2>&1; then
@@ -126,7 +131,7 @@ for list in npm-globals "npm-globals.$MACHINE"; do
     fi
   done
 done
-set -e -u
+set -e -u -o pipefail
 
 # --- 6. Claude Code (native installer, auto-updates) ------------------------
 step "Claude Code"

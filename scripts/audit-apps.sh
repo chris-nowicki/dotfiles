@@ -49,16 +49,16 @@ echo "(empty = all good; dependencies are ignored)"
 echo "\n== Global npm tools in npm-globals* but not installed (default Node) =="
 missing_npm=()
 if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
-  set +e +u
+  set +e +u +o pipefail # nvm breaks under `set -e -u -o pipefail`
   source "$HOME/.nvm/nvm.sh"
   nvm use default >/dev/null 2>&1
-  for list in npm-globals "npm-globals.$MACHINE"; do
+  [[ "$(command -v node)" == "$HOME/.nvm/"* ]] && for list in npm-globals "npm-globals.$MACHINE"; do
     [[ -f "$DOTFILES/$list" ]] || continue
     for pkg in ${(f)"$(grep -Ev '^[[:space:]]*(#|$)' "$DOTFILES/$list")"}; do
       npm ls -g --depth=0 "$pkg" >/dev/null 2>&1 || missing_npm+=("$pkg")
     done
   done
-  set -e -u
+  set -e -u -o pipefail
 fi
 print -l -- "${missing_npm[@]:-(none — install.sh installs any that are missing)}"
 
