@@ -42,7 +42,7 @@ The old Nix setup is preserved at tag `archive/nix-darwin`.
 6. Move the leftover home-manager links aside (`~/.zshenv`, the
    `Home Manager Apps` folder, …):
    ```sh
-   cd ~ && find . -maxdepth 4 -path ./Library -prune -o -lname '/nix/store/*' -print 2>/dev/null | while read -r f; do
+   cd ~ && find . -maxdepth 4 \( -path ./Library -o -path ./.dotfiles-backup \) -prune -o -lname '/nix/store/*' -print 2>/dev/null | while read -r f; do
      mkdir -p ~/.dotfiles-backup/nix-leftovers/"$(dirname "$f")"
      mv "$f" ~/.dotfiles-backup/nix-leftovers/"$f" && echo "moved $f"
    done
