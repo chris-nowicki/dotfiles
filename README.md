@@ -48,7 +48,7 @@ The first run asks **work or personal?** and saves the answer to
    never deleted.
 4. Installs **nvm** (latest) and, only if there's no Node yet, the current
    **Node LTS**. Then installs any missing global npm tools from `npm-globals`
-   + `npm-globals.<machine>` (work: the Mintlify CLI, `mint`).
+   + `npm-globals.<machine>` (work: the Mintlify CLI, `mint`; personal: the Cloudflare CLI, `cf`).
 5. Installs **Claude Code** with its native installer (it updates itself).
 6. Creates `~/.hushlogin`.
 7. **First run only:** applies the macOS settings in `macos.sh`.
