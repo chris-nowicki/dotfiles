@@ -130,6 +130,10 @@ Things no script can do:
     for the dock (the installed version is newer than Homebrew's)
   - Work Mac: **Zoom** comes from IT (Self Service); Homebrew's installer won't
     replace that copy. On the personal Mac it's in `Brewfile.personal`.
+  - **eero** from the App Store. It's the iPhone app running on the Mac, which
+    `mas` can't install, so it isn't in a Brewfile.
+  - **Rex Beta** (no Homebrew version)
+  - Personal Mac: **The AI Platform** (no Homebrew version)
 - **Check the macOS settings** (Dock, Finder, clock). Log out and back in if a
   change hasn't shown up.
 
