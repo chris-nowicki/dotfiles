@@ -1,0 +1,29 @@
+# Git config for both Macs. Linked to ~/.config/git/config by Stow.
+# Default identity is personal; work repos under ~/code/commerce/ get the
+# work email from ./work (the folder doesn't exist on the personal Mac, so
+# the include never applies there).
+
+[user]
+	name = Chris Nowicki
+	email = 102450568+chris-nowicki@users.noreply.github.com
+
+[core]
+	editor = vim
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[credential]
+	helper = osxkeychain
+
+[alias]
+	whoami = config user.email
+
+[includeIf "gitdir:~/code/commerce/"]
+	path = ~/.config/git/work

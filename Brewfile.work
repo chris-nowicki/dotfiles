@@ -1,0 +1,20 @@
+# Work Mac only (on top of Brewfile).
+
+# --- CLI tools -------------------------------------------------------------
+brew "cloudflared"             # Cloudflare Tunnel, for testing webhooks
+brew "sbt"                     # Scala builds (storefront, api-proxy-java)
+brew "vale"                    # prose linter
+
+# Image/video tools — work-only for now; move to Brewfile if wanted on both.
+brew "ffmpeg"
+brew "gifsicle"
+brew "jpegoptim"
+brew "oxipng"
+brew "pngquant"
+
+# --- Apps ------------------------------------------------------------------
+cask "bruno"                   # API client
+cask "linear"
+# Not here: DisplayLink (installed by hand — newer than Homebrew's) and Zoom
+# (IT's copy). See README "Manual checklist".
+cask "temurin@21"              # Java 21 (for sbt)

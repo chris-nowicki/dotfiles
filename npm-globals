@@ -1,0 +1,3 @@
+# Global npm tools for both Macs, one package per line. install.sh installs
+# missing ones into nvm's default Node. Machine-only: npm-globals.<machine>.
+npm-check-updates
