@@ -28,9 +28,10 @@ IGNORE=(
   "Obsidian Security" "Safari" "Utilities"
   "Google Docs" "Google Sheets" "Google Slides"
   "Claude Code URL Handler" # created by Claude Code itself
+  "DisplayLink Manager" # elgato-camera-hub's installer installs it
 )
 # Installed by hand on purpose on the work Mac (see README "Manual checklist").
-[[ "$MACHINE" == work ]] && IGNORE+=("zoom.us" "DisplayLink Manager" "Mintlify")
+[[ "$MACHINE" == work ]] && IGNORE+=("zoom.us" "Mintlify")
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
