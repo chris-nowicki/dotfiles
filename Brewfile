@@ -61,9 +61,6 @@ cask "font-reenie-beanie"
 # --- Mac App Store (sign in to the App Store first) ------------------------
 mas "1Password for Safari", id: 1569813296
 mas "Final Cut Pro", id: 424389933
-mas "Keynote", id: 409183694
-mas "Numbers", id: 409203825
-mas "Numbers Creator Studio", id: 361304891
-mas "Pages", id: 409201541
+mas "Numbers", id: 361304891          # Numbers 16 (the old 409203825 listing is retired)
 mas "Pixelmator Pro", id: 1289583905
 mas "Speedtest", id: 1153157709

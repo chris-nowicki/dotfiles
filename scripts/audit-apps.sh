@@ -40,8 +40,9 @@ echo "Auditing the $MACHINE Mac against Brewfile + Brewfile.$MACHINE"
 
 # --- 1. Homebrew items not in the Brewfiles --------------------------------
 echo "\n== Homebrew: installed but not in a Brewfile =="
+# App Store apps are left to section 2, which knows the IT apps to ignore.
 brew bundle cleanup --file="$TMP/Brewfile" 2>/dev/null |
-  awk '/^Would uninstall|^Would untap/ { p = 1 } /^Would `brew cleanup`/ { p = 0 } p' || true
+  awk '/^Would / { p = /^Would (uninstall|untap)/ && !/Mac App Store/ } p' || true
 echo "(empty = all good; dependencies are ignored)"
 
 # --- 2 + 3. Apps --------------------------------------------------------------
