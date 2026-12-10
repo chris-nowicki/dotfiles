@@ -14,6 +14,7 @@ brew "pngquant"
 
 # --- Apps ------------------------------------------------------------------
 cask "bruno"                   # API client
-cask "displaylink"             # work dock
 cask "linear"
+# Not here: DisplayLink (installed by hand — newer than Homebrew's) and Zoom
+# (IT's copy). See README "Manual checklist".
 cask "temurin@21"              # Java 21 (for sbt)

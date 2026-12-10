@@ -2,3 +2,4 @@
 
 cask "discord"
 cask "fastmail"
+cask "zoom"                    # work Mac uses IT's copy (its installer won't replace it)

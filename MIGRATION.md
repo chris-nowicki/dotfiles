@@ -27,9 +27,13 @@ The old Nix setup is preserved at tag `archive/nix-darwin`.
    brew untap aprilnea/tap
    ```
 4. Let Homebrew take over the apps installed by hand. `scripts/audit-apps.sh work`
-   prints one `brew install --cask --adopt …` line per app; run them. If one
-   fails because the app came from a `.pkg` installer, use
-   `brew install --cask --force <name>` instead (it reinstalls over it).
+   prints one `brew install --cask --adopt …` line per app; run them.
+   - **First** give your terminal (Ghostty) **App Management** permission:
+     System Settings → Privacy & Security → App Management, then quit and
+     reopen it. Without it every adopt fails with `chgrp … Operation not permitted`.
+   - `.pkg` apps (Elgato, Logi, Google Drive) ask for your password.
+   - Done on this Mac: everything adopted except Zoom (IT's copy) and
+     DisplayLink (newer than Homebrew's), which stay installed by hand.
 
 **Switch**
 
@@ -94,6 +98,7 @@ Same idea. No key rename (it already uses `~/.ssh/id_ed25519`) and no work key.
    `wispr-flow` is no longer in any Brewfile. Uninstall it too if you don't
    want it on this Mac (`brew uninstall --cask wispr-flow`).
 4. Adopt the apps installed by hand (the `--adopt` lines from the audit).
+   Give the terminal App Management permission first (see work step 4).
 5. Run `./install.sh` and answer **personal**.
 6. Then work Mac steps **6 → 12** (leftover links, check, nix-darwin
    uninstaller, re-run, check, Nix uninstall, restart).

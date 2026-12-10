@@ -29,6 +29,8 @@ IGNORE=(
   "Google Docs" "Google Sheets" "Google Slides"
   "Claude Code URL Handler" # created by Claude Code itself
 )
+# Installed by hand on purpose on the work Mac (see README "Manual checklist").
+[[ "$MACHINE" == work ]] && IGNORE+=("zoom.us" "DisplayLink Manager")
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

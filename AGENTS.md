@@ -42,6 +42,9 @@ work-only or personal-only).
   native installer), `corepack` (conflicts with `pnpm`), `wispr-flow` (not
   allowed at work), `openlogi`, or the work Mac's IT/security tools (Cloudflare
   WARP, Okta Verify, Jamf Protect, Self Service, SentinelOne, Obsidian Security).
+- **Work Mac only, not Homebrew-managed on purpose:** Zoom (IT's copy; it's in
+  `Brewfile.personal` only) and DisplayLink (installed by hand). Don't add them
+  to the shared or work Brewfile.
 - **Check a token exists** before adding it (`brew info --cask <name>` /
   `brew info <name>`).
 - Shared files must work on **both** Macs: no hardcoded usernames or absolute

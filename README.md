@@ -120,7 +120,12 @@ Things no script can do:
 - **Sign in and grant permissions:** 1Password, Raycast, Slack, Zoom, Google
   Drive, CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
   Approve the accessibility / screen-recording prompts as they come up.
-- **Install by hand (no Homebrew version):** [Mintlify](https://mintlify.com/).
+- **Install by hand:**
+  - [Mintlify](https://mintlify.com/) (both; no Homebrew version)
+  - Work Mac: [DisplayLink Manager](https://www.synaptics.com/products/displaylink-graphics/downloads/macos)
+    for the dock (the installed version is newer than Homebrew's)
+  - Work Mac: **Zoom** comes from IT (Self Service); Homebrew's installer won't
+    replace that copy. On the personal Mac it's in `Brewfile.personal`.
 - **Global npm tools:** `npm install -g npm-check-updates`.
 - **Check the macOS settings** (Dock, Finder, clock). Log out and back in if a
   change hasn't shown up.
@@ -146,6 +151,9 @@ Things no script can do:
 - **`brew bundle` says an app already exists.** It was installed outside Homebrew.
   Let Homebrew take it over: `brew install --cask --adopt <name>`.
   `scripts/audit-apps.sh` prints the exact commands.
+- **`--adopt` fails with `chgrp … Operation not permitted`.** macOS is blocking
+  the terminal from changing apps. Turn on your terminal under System Settings →
+  Privacy & Security → **App Management**, quit and reopen it, and retry.
 - **An App Store app failed.** Sign in to the App Store, then re-run `./install.sh`.
 - **A config file looks wrong after `install.sh`.** The old version is in
   `~/.dotfiles-backup/<date>/`. Compare with `diff`.

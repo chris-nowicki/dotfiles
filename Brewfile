@@ -49,7 +49,6 @@ cask "t3-code"
 cask "thebrowsercompany-dia"
 cask "visual-studio-code"
 cask "zed"
-cask "zoom"
 
 # --- Fonts -----------------------------------------------------------------
 cask "font-anonymous-pro"
