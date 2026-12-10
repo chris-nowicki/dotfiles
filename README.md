@@ -46,7 +46,9 @@ The first run asks **work or personal?** and saves the answer to
 3. Links the config packages (`zsh`, `git`, `ssh`, `ghostty`, `starship`) with
    Stow. Anything already in the way is moved to `~/.dotfiles-backup/<date>/`,
    never deleted.
-4. Installs **nvm** (latest) and the current **Node LTS**.
+4. Installs **nvm** (latest) and, only if there's no Node yet, the current
+   **Node LTS**. Then installs any missing global npm tools from `npm-globals`
+   + `npm-globals.<machine>` (work: the Mintlify CLI, `mint`).
 5. Installs **Claude Code** with its native installer (it updates itself).
 6. Creates `~/.hushlogin`.
 7. **First run only:** applies the macOS settings in `macos.sh`.
@@ -77,9 +79,10 @@ The first run asks **work or personal?** and saves the answer to
 | Change Ghostty / Starship | Edit `ghostty/.config/ghostty/config` / `starship/.config/starship.toml` |
 | Add an app or CLI tool | Add a `cask "…"` / `brew "…"` / `mas "…", id: …` line to the right Brewfile, then `./install.sh` |
 | Remove an app or tool | Delete its line, then `brew uninstall <name>` (installs never remove anything) |
+| Add a global npm tool | Add the package name to `npm-globals` (both) or `npm-globals.work` / `.personal`, then `./install.sh` |
 | Change a macOS setting | Edit `macos.sh`, then `./macos.sh` |
 | Find apps I installed by hand | `scripts/audit-apps.sh` |
-| Update everything | `brew update && brew upgrade` and `mas upgrade` (`install.sh` never upgrades) |
+| Update everything | `brew update && brew upgrade`, `mas upgrade`, and `npm update -g` (`install.sh` never upgrades) |
 
 Commit changes on a branch and open a PR. Then on **the other Mac**:
 
@@ -121,12 +124,12 @@ Things no script can do:
   Drive, CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
   Approve the accessibility / screen-recording prompts as they come up.
 - **Install by hand:**
-  - [Mintlify](https://mintlify.com/) (both; no Homebrew version)
+  - Work Mac: the [Mintlify](https://mintlify.com/) desktop app (no Homebrew
+    version; the `mint` CLI is installed by `install.sh`)
   - Work Mac: [DisplayLink Manager](https://www.synaptics.com/products/displaylink-graphics/downloads/macos)
     for the dock (the installed version is newer than Homebrew's)
   - Work Mac: **Zoom** comes from IT (Self Service); Homebrew's installer won't
     replace that copy. On the personal Mac it's in `Brewfile.personal`.
-- **Global npm tools:** `npm install -g npm-check-updates`.
 - **Check the macOS settings** (Dock, Finder, clock). Log out and back in if a
   change hasn't shown up.
 
@@ -142,7 +145,9 @@ Things no script can do:
 - **Ghostty** is the terminal: Tokyo Night Storm, MesloLGS Nerd Font Mono 18,
   opacity 0.8, blur 10.
 - **Node** is managed by nvm (`nvm install <version>`, `nvm use <version>`).
-  `pnpm` comes from Homebrew.
+  `pnpm` comes from Homebrew. Global npm tools belong to one Node version: if
+  you change the default (`nvm alias default <version>`), run `./install.sh`
+  to reinstall the listed ones under it.
 - **Stream Deck:** the Stream Deck runs `streamdeck/restart-streamdeck.sh`
   straight from this repo. It isn't linked with Stow; keep the path.
 

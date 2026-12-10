@@ -30,7 +30,7 @@ IGNORE=(
   "Claude Code URL Handler" # created by Claude Code itself
 )
 # Installed by hand on purpose on the work Mac (see README "Manual checklist").
-[[ "$MACHINE" == work ]] && IGNORE+=("zoom.us" "DisplayLink Manager")
+[[ "$MACHINE" == work ]] && IGNORE+=("zoom.us" "DisplayLink Manager" "Mintlify")
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -44,6 +44,23 @@ echo "\n== Homebrew: installed but not in a Brewfile =="
 brew bundle cleanup --file="$TMP/Brewfile" 2>/dev/null |
   awk '/^Would / { p = /^Would (uninstall|untap)/ && !/Mac App Store/ } p' || true
 echo "(empty = all good; dependencies are ignored)"
+
+# --- 1b. Global npm tools listed but not installed -------------------------
+echo "\n== Global npm tools in npm-globals* but not installed (default Node) =="
+missing_npm=()
+if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
+  set +e +u
+  source "$HOME/.nvm/nvm.sh"
+  nvm use default >/dev/null 2>&1
+  for list in npm-globals "npm-globals.$MACHINE"; do
+    [[ -f "$DOTFILES/$list" ]] || continue
+    for pkg in ${(f)"$(grep -Ev '^[[:space:]]*(#|$)' "$DOTFILES/$list")"}; do
+      npm ls -g --depth=0 "$pkg" >/dev/null 2>&1 || missing_npm+=("$pkg")
+    done
+  done
+  set -e -u
+fi
+print -l -- "${missing_npm[@]:-(none — install.sh installs any that are missing)}"
 
 # --- 2 + 3. Apps --------------------------------------------------------------
 curl -fsSL https://formulae.brew.sh/api/cask.json -o "$TMP/cask.json" ||

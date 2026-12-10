@@ -15,8 +15,9 @@ Config for two Apple Silicon Macs: a **work** laptop (user `chris.nowicki`) and 
 - **`install.sh`:** idempotent setup. Reads the machine type from
   `~/.config/dotfiles/machine` (asks on first run), Touch ID sudo,
   `brew bundle --no-upgrade`, backs up conflicts to `~/.dotfiles-backup/<date>/`
-  then stows, nvm + Node LTS, Claude Code native installer, and `macos.sh` on
-  the first run only.
+  then stows, nvm (+ Node LTS only if none), global npm tools from
+  `npm-globals*`, Claude Code native installer, and `macos.sh` on the first
+  run only.
 - **`macos.sh`:** `defaults write` preferences. **`scripts/audit-apps.sh`:**
   read-only report of installed things missing from the Brewfiles.
 - **`streamdeck/`:** a script the Stream Deck runs from its repo path. Not stowed.
@@ -45,6 +46,11 @@ work-only or personal-only).
 - **Work Mac only, not Homebrew-managed on purpose:** Zoom (IT's copy; it's in
   `Brewfile.personal` only) and DisplayLink (installed by hand). Don't add them
   to the shared or work Brewfile.
+- **Global npm tools** go in `npm-globals` / `npm-globals.<machine>` (one
+  package per line), never `npm install -g` by hand. The Mintlify CLI is npm
+  `mint` (work). Homebrew's `mint` formula is an unrelated Swift tool: never
+  add it. Don't change the nvm default; the work Mac's globals live under
+  Node 22.17.1.
 - **Check a token exists** before adding it (`brew info --cask <name>` /
   `brew info <name>`).
 - Shared files must work on **both** Macs: no hardcoded usernames or absolute

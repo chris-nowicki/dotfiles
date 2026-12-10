@@ -1,0 +1,4 @@
+# Global npm tools for the work Mac only (on top of npm-globals).
+# NOTE: the Mintlify CLI is the npm package `mint`. Homebrew's `mint` formula
+# is an unrelated Swift tool — never add it to a Brewfile.
+mint

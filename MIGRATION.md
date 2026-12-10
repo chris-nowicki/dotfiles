@@ -67,7 +67,7 @@ The old Nix setup is preserved at tag `archive/nix-darwin`.
     /nix/nix-installer uninstall
     ```
 12. Restart the Mac, open a terminal, check once more, and run
-    `scripts/audit-apps.sh` (should list only Mintlify).
+    `scripts/audit-apps.sh` (every section should say "(none)").
 
 **Repo cleanup (once, from this Mac)**
 
@@ -99,7 +99,11 @@ Same idea. No key rename (it already uses `~/.ssh/id_ed25519`) and no work key.
    want it on this Mac (`brew uninstall --cask wispr-flow`).
 4. Adopt the apps installed by hand (the `--adopt` lines from the audit).
    Give the terminal App Management permission first (see work step 4).
-5. Run `./install.sh` and answer **personal**.
+5. Run `./install.sh` and answer **personal**. Before that, check
+   `nvm alias default` points at the Node version that has your global npm
+   tools (`ls ~/.nvm/versions/node/*/lib/node_modules`); fix it with
+   `nvm alias default <version>`. If that Mac has globals you want everywhere,
+   add them to `npm-globals` / `npm-globals.personal` first.
 6. Then work Mac steps **6 → 12** (leftover links, check, nix-darwin
    uninstaller, re-run, check, Nix uninstall, restart).
 

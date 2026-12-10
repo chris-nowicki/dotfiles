@@ -103,11 +103,29 @@ else
 fi
 set +e +u # nvm isn't written for `set -e -u`
 source "$NVM_DIR/nvm.sh"
-if nvm ls --no-colors default >/dev/null 2>&1; then
-  note "Node $(nvm version default) is the default"
-else
-  nvm install --lts
+# Only install Node when there is none. Never change an existing default:
+# global npm tools live under one specific Node version.
+if [[ -z "$(ls -A "$NVM_DIR/versions/node" 2>/dev/null)" ]]; then
+  nvm install --lts && nvm alias default "$(nvm version current)"
 fi
+nvm use default >/dev/null
+note "Node $(node -v) is the default"
+
+# --- 5b. Global npm tools ---------------------------------------------------
+# npm-globals (both Macs) + npm-globals.<machine>: one package per line.
+# Installed into the default Node; anything already there is left alone.
+step "Global npm tools"
+for list in npm-globals "npm-globals.$MACHINE"; do
+  [[ -f "$DOTFILES/$list" ]] || continue
+  for pkg in ${(f)"$(grep -Ev '^[[:space:]]*(#|$)' "$DOTFILES/$list")"}; do
+    if npm ls -g --depth=0 "$pkg" >/dev/null 2>&1; then
+      note "$pkg already installed"
+    else
+      note "installing $pkg"
+      npm install -g "$pkg"
+    fi
+  done
+done
 set -e -u
 
 # --- 6. Claude Code (native installer, auto-updates) ------------------------
