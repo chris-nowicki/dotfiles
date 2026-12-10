@@ -1,249 +1,156 @@
 # My Dotfiles 🧊
 
-My Mac setup: apps, terminal configs, shell, Git, SSH config, and macOS preferences.
-Edit the files here, then run `./switch.sh` to apply them to this Mac.
+Everything my two Macs (work and personal) need: apps, CLI tools, shell, Git,
+SSH config, terminal and macOS preferences. Apple Silicon only.
 
-- [Set up a new Mac](#set-up-a-new-mac)
-- [Change a config or preference](#change-a-config-or-preference)
-- [Add or remove software](#add-or-remove-software)
-- [Upgrade software](#upgrade-software)
-- [Bring changes to the other Mac](#bring-changes-to-the-other-mac)
-- [If something goes wrong](#if-something-goes-wrong)
+- **Apps and tools:** `Brewfile` (both Macs) + `Brewfile.work` / `Brewfile.personal`, installed with Homebrew.
+- **Config files:** linked into `~` with [GNU Stow](https://www.gnu.org/software/stow/). The files in `~` *are* the repo files, so edits take effect right away.
+- **One command:** `./install.sh` sets up a new Mac and is safe to re-run any time.
+
+## Contents
+
+1. [Set up a new Mac](#set-up-a-new-mac)
+2. [Daily use](#daily-use)
+3. [Work vs personal](#work-vs-personal)
+4. [Manual checklist](#manual-checklist)
+5. [App notes](#app-notes)
+6. [Troubleshooting](#troubleshooting)
 
 ## Set up a new Mac
 
-These configurations target **Apple Silicon** Macs. Nix installs the configured
-software and settings; account sign-ins, private keys, app permissions, and
-personal files still need separate setup.
+### Before the script
 
-### 1. Install the prerequisites
+1. **Update macOS** (System Settings → General → Software Update).
+2. **Sign in to the App Store** with your Apple ID. The App Store apps in the
+   Brewfile can't install without it.
+3. **Install Homebrew.** This also installs Apple's command line tools (git):
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+4. **Clone this repo over HTTPS.** It's public, so no SSH key is needed yet:
+   ```sh
+   git clone https://github.com/chris-nowicki/dotfiles.git ~/Dotfiles
+   ```
 
-In Terminal, install Apple's command line tools and wait for installation to finish:
-
-```sh
-xcode-select --install
-```
-
-Install [Homebrew](https://docs.brew.sh/Installation), then follow its printed
-instructions to add `brew` to your shell:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-Install [Determinate Nix](https://determinate.systems/install/) using its macOS
-installer. Open a new terminal and confirm `nix --version` and `brew --version`
-work. This repo expects Determinate to manage the Nix installation.
-
-### 2. Clone this repo
-
-HTTPS works before SSH keys are configured:
+### Run the script
 
 ```sh
-git clone https://github.com/chris-nowicki/dotfiles.git ~/Dotfiles
-cd ~/Dotfiles
+cd ~/Dotfiles && ./install.sh
 ```
 
-### 3. Match the configuration to the machine
+The first run asks **work or personal?** and saves the answer to
+`~/.config/dotfiles/machine`. Then it:
 
-Check the machine name and account name:
+1. Turns on **Touch ID for `sudo`** (asks for your password once).
+2. Installs `Brewfile` + `Brewfile.<machine>` with `brew bundle --no-upgrade`.
+3. Links the config packages (`zsh`, `git`, `ssh`, `ghostty`, `starship`) with
+   Stow. Anything already in the way is moved to `~/.dotfiles-backup/<date>/`,
+   never deleted.
+4. Installs **nvm** (latest) and the current **Node LTS**.
+5. Installs **Claude Code** with its native installer (it updates itself).
+6. Creates `~/.hushlogin`.
+7. **First run only:** applies the macOS settings in `macos.sh`.
+
+### After the script
+
+1. **Open a new terminal window** and check that the prompt, `ll`, `gs` and `git whoami` work.
+2. **Create SSH keys** and add each `.pub` to the matching GitHub account:
+   ```sh
+   ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519      # personal (both Macs)
+   ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_bc   # work (work Mac only)
+   ssh -T git@github.com                           # test personal
+   ssh -T git@github-bc                            # test work
+   ```
+3. **Switch this repo to SSH** so you can push:
+   ```sh
+   git -C ~/Dotfiles remote set-url origin git@github.com:chris-nowicki/dotfiles.git
+   ```
+4. Work through the [manual checklist](#manual-checklist).
+
+## Daily use
+
+| I want to… | Do this |
+|---|---|
+| Change a shell alias / function | Edit `zsh/.zshrc`, then `rz` (or open a new terminal) |
+| Change Git settings | Edit `git/.config/git/config` (work email: `git/.config/git/work`) |
+| Change SSH hosts | Edit `ssh/.ssh/config` |
+| Change Ghostty / Starship | Edit `ghostty/.config/ghostty/config` / `starship/.config/starship.toml` |
+| Add an app or CLI tool | Add a `cask "…"` / `brew "…"` / `mas "…", id: …` line to the right Brewfile, then `./install.sh` |
+| Remove an app or tool | Delete its line, then `brew uninstall <name>` (installs never remove anything) |
+| Change a macOS setting | Edit `macos.sh`, then `./macos.sh` |
+| Find apps I installed by hand | `scripts/audit-apps.sh` |
+| Update everything | `brew update && brew upgrade` and `mas upgrade` (`install.sh` never upgrades) |
+
+Commit changes on a branch and open a PR. Then on **the other Mac**:
 
 ```sh
-scutil --get LocalHostName
-whoami
+cd ~/Dotfiles && git switch main && git pull --ff-only && ./install.sh
 ```
 
-| Profile | Machine name | Account |
-|---------|--------------|---------|
-| Personal | `Wixys-MacBook-Pro` | `wix` |
-| Work | `C7Q95C63WW` | `chris.nowicki` |
+`install.sh` never re-applies `macos.sh` after the first run, so re-running it
+won't undo settings you changed by hand. Run `./macos.sh` yourself when you want
+the repo's settings back.
 
-If both match an existing profile, continue to step 4. Otherwise, create a branch
-with `git switch -c feat/new-machine` and adjust the configuration first:
+## Work vs personal
 
-- In `flake.nix`, rename the matching machine entry if replacing that Mac, or copy
-  its `mkDarwin` entry if adding another Mac. Use the new machine name as its key.
-- If the account differs, update `user` in that entry, `system.primaryUser` and
-  `users.users.<account>.home` in its `darwin/hosts/` file, and
-  `home.homeDirectory` in its `home/hosts/` file.
-- When adding a Mac that needs different settings, copy the two host files and
-  point the new entry at them, preserving the existing Mac's configuration.
+Almost everything is shared. The differences:
 
-Review the host's app list and, for work machines, the email, repository folder,
-SSH keys, and aliases in `home/hosts/work-laptop.nix` before applying it.
+| | Work Mac | Personal Mac |
+|---|---|---|
+| Extra apps / tools | `Brewfile.work` | `Brewfile.personal` |
+| Git email | Work email for repos under `~/code/commerce/` (via `includeIf`) | Personal only (no such folder) |
+| SSH keys | `id_ed25519` + `id_ed25519_bc` | `id_ed25519` |
 
-### 4. Create this Mac's SSH keys
+The same `.zshrc`, Git config and SSH config are used on both. The work-only
+bits (the `gcw` / `gcwm` aliases, the `github-bc` SSH host, the work `includeIf`)
+are simply unused on the personal Mac.
 
-For a personal Mac:
+**Never in a Brewfile:** the IT/security tools on the work Mac (Cloudflare WARP,
+Okta Verify, Jamf Protect, Self Service, SentinelOne, Obsidian Security). IT
+installs and updates them.
 
-```sh
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
-```
+## Manual checklist
 
-For a work Mac:
+Things no script can do:
 
-```sh
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_personal
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_bc
-```
+- **System Settings**
+  - General → AutoFill & Passwords → turn off **AutoFill Passwords and Passkeys**
+  - Control Center → **Spotlight** → Don't Show in Menu Bar
+  - Control Center → **Siri** → Don't Show in Menu Bar
+- **Sign in and grant permissions:** 1Password, Raycast, Slack, Zoom, Google
+  Drive, CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
+  Approve the accessibility / screen-recording prompts as they come up.
+- **Install by hand (no Homebrew version):** [Mintlify](https://mintlify.com/).
+- **Global npm tools:** `npm install -g npm-check-updates`.
+- **Check the macOS settings** (Dock, Finder, clock). Log out and back in if a
+  change hasn't shown up.
 
-Add each `.pub` key to its corresponding GitHub account. Keep private keys out of
-this repo. If restoring a machine with existing keys, don't overwrite them.
+## App notes
 
-### 5. Build and apply
+- **Raycast** replaces Spotlight (faster, and apps/folders come first, not web
+  results). Plugins: [1Password](https://www.raycast.com/khasbilegt/1password),
+  [Homebrew](https://www.raycast.com/nhojb/brew).
+- **AltTab** replaces `⌘ Tab` with full window previews, including every window
+  of every app (even minimized ones). Set it to take over `⌘ Tab`.
+- **Browsers:** Dia / Safari for everyday browsing, Google Chrome for work and
+  local development previews.
+- **Ghostty** is the terminal: Tokyo Night Storm, MesloLGS Nerd Font Mono 18,
+  opacity 0.8, blur 10.
+- **Node** is managed by nvm (`nvm install <version>`, `nvm use <version>`).
+  `pnpm` comes from Homebrew.
+- **Stream Deck:** the Stream Deck runs `streamdeck/restart-streamdeck.sh`
+  straight from this repo. It isn't linked with Stow; keep the path.
 
-From `~/Dotfiles`, stage any new configuration files with `git add <file>` so Nix
-can see them. Then:
+## Troubleshooting
 
-```sh
-nix build ".#darwinConfigurations.$(scutil --get LocalHostName).system" --no-link
-./switch.sh
-```
-
-The first command checks the build without changing your active setup. The second
-asks for sudo authentication and applies everything, bootstrapping nix-darwin on
-first use. Homebrew itself must already be installed.
-
-Open a new terminal. Test `ssh -T git@github.com` and, on a work Mac,
-`ssh -T git@github-bc` now that the generated SSH config exists. GitHub should
-identify the correct account (its successful authentication message still exits
-with status 1). Enable pushing over SSH:
-
-```sh
-git remote set-url origin git@github.com:chris-nowicki/dotfiles.git
-```
-
-Commit any machine-specific changes on your feature branch and open a PR.
-
-### 6. Finish the manual setup
-
-- Sign into apps, activate licenses, restore your files, and grant requested app
-  permissions. Configure Raycast/AltTab shortcuts and other app-specific settings.
-- Install [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) and the Node
-  versions your projects need; Node is not installed by this configuration.
-- Install any extra or App Store apps you still need; the old `~/Setup` guide
-  lists apps beyond those currently managed here.
-- In System Settings, turn off **AutoFill Passwords and Passkeys**, and hide
-  **Spotlight** and **Siri** from the menu bar. Labels vary by macOS version.
-- Check Dock, Finder, widgets, and the clock. Log out and back in if changes
-  haven't appeared.
-
-## Change a config or preference
-
-Start from an up-to-date `main` with a clean working tree, then create a branch:
-
-```sh
-cd ~/Dotfiles
-git switch main
-git pull --ff-only
-git switch -c chore/my-config-change
-```
-
-Edit the source file in this repo:
-
-| Change | File |
-|--------|------|
-| Ghostty font, theme, opacity | `ghostty/.config/ghostty/config` |
-| Starship prompt | `starship/.config/starship.toml` |
-| Shell aliases or behavior | `modules/zsh.nix` |
-| Dock, Finder, scrolling, desktop, clock | `darwin/macos.nix` |
-| Personal Git identity | `modules/git.nix` |
-| Work Git identity, SSH, clone aliases | `home/hosts/work-laptop.nix` |
-| Personal SSH config | `home/hosts/personal.nix` |
-
-**Edit the repo copy.** The live Ghostty and Starship files under `~/.config` are
-read-only links to the applied configuration.
-
-After editing, stage any newly created files with `git add <file>`, then:
-
-```sh
-nix build ".#darwinConfigurations.$(scutil --get LocalHostName).system" --no-link
-./switch.sh
-```
-
-Check the result before committing and opening a PR:
-
-- **Ghostty:** [reload with `Cmd+Shift+,`](https://ghostty.org/docs/config).
-- **Starship or shell:** open a new terminal.
-- **macOS preferences:** inspect the affected setting; log out/in if needed.
-
-Shared files affect both Macs when each runs `./switch.sh`. For a macOS preference
-on only one Mac, override it in `darwin/hosts/<host>.nix` using `lib.mkForce`
-(add `lib` to that module's arguments).
-
-Preferences changed directly in System Settings are overwritten on the next
-switch if Nix manages them. Removing an option stops managing it but leaves its
-last value in place; set your desired replacement explicitly.
-
-## Add or remove software
-
-Choose the appropriate list:
-
-| Software | File and list |
-|----------|---------------|
-| GUI apps or fonts on both Macs | `darwin/common.nix` → `homebrew.casks` |
-| GUI apps on just one Mac | `darwin/hosts/personal.nix` or `work-laptop.nix` → `homebrew.casks` |
-| Most command line tools | `home/common.nix` → `home.packages` |
-| Homebrew-only command line tools | Shared or host-specific `homebrew.brews` |
-
-**Add:** add the package to its list, then follow the build → switch → verify → PR
-workflow above. Homebrew casks/formulae are quoted strings; Nix packages use the
-package attribute name. Custom-tap packages need their tap in `homebrew.taps` and
-the full name, such as `"aprilnea/tap/openlogi@latest"`.
-
-**Remove a Nix tool:** remove it from `home.packages`, build, and switch. It leaves
-the active environment; another separately installed copy may still exist.
-
-**Remove a Homebrew app or tool:** remove it from every applicable list, build,
-and switch, then uninstall it on each Mac where it is no longer wanted:
-
-```sh
-brew uninstall --cask <app-name>
-# Or, for a command line tool:
-brew uninstall <formula-name>
-```
-
-Homebrew cleanup is intentionally disabled, so deleting a list entry alone does
-not uninstall software. Uninstalling without editing the list lets the next
-switch install it again.
-
-## Upgrade software
-
-Changing settings doesn't require upgrading packages.
-
-- **Homebrew:** run `brew update`, then `brew upgrade <name>` for a specific app
-  or tool (or `brew upgrade` for all eligible packages). Switching does not
-  automatically upgrade installed Homebrew packages.
-- **Nix tools/modules:** on a feature branch, run `nix flake update`, then build,
-  switch, and verify as above. Commit `flake.lock` with the update. This updates
-  all pinned inputs, including nix-darwin and home-manager.
-- **Node:** update separately through nvm.
-
-## Bring changes to the other Mac
-
-After the PR is merged, use a clean working tree on the other Mac:
-
-```sh
-cd ~/Dotfiles
-git switch main
-git pull --ff-only
-nix build ".#darwinConfigurations.$(scutil --get LocalHostName).system" --no-link
-./switch.sh
-```
-
-Only that Mac's profile is applied. Homebrew removals still need the manual
-uninstall step there too.
-
-## If something goes wrong
-
-- **Build fails:** fix the error before switching; the active setup is unchanged.
-- **Unknown hostname:** check the entries in `flake.nix`. You can explicitly
-  select one with `./switch.sh Wixys-MacBook-Pro`, but its account/home paths must
-  match the machine you're applying it to.
-- **A change causes problems:** revert the source change and switch again, or use
-  `sudo /run/current-system/sw/bin/darwin-rebuild switch --rollback` to return to
-  the previous generation. Homebrew changes are not undone by a Nix rollback.
-- **A macOS preference stays changed after rollback:** a generation that never
-  managed the key won't remove it. Restore its previous value, or use
-  `defaults delete <domain> <key>` if it was previously absent, and remove the
-  corresponding Nix option before switching again.
+- **`brew bundle` says an app already exists.** It was installed outside Homebrew.
+  Let Homebrew take it over: `brew install --cask --adopt <name>`.
+  `scripts/audit-apps.sh` prints the exact commands.
+- **An App Store app failed.** Sign in to the App Store, then re-run `./install.sh`.
+- **A config file looks wrong after `install.sh`.** The old version is in
+  `~/.dotfiles-backup/<date>/`. Compare with `diff`.
+- **Stow says a file "is not owned by stow".** Something replaced a link with a
+  real file. Re-run `./install.sh`; it backs the file up and relinks.
+- **Wrong machine type chosen.** Delete `~/.config/dotfiles/machine` and re-run.
+- **`claude` points at Homebrew.** Run `brew uninstall --cask claude-code` and
+  re-run `./install.sh`, which installs the native version.

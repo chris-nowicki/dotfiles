@@ -1,0 +1,4 @@
+# Personal Mac only (on top of Brewfile).
+
+cask "discord"
+cask "fastmail"
