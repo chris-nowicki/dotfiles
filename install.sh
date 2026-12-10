@@ -109,11 +109,17 @@ if [[ -z "$(ls -A "$NVM_DIR/versions/node" 2>/dev/null)" ]]; then
   nvm install --lts && nvm alias default "$(nvm version current)"
 fi
 NVM_OK=0
-if nvm use default >/dev/null && [[ "$(command -v node)" == "$NVM_DIR"/* ]]; then
+if nvm use default >/dev/null; then
+  # `brew shellenv` above moved /opt/homebrew/bin to the front, and `nvm use`
+  # leaves nvm's folder where it is when it's already on PATH. Put it first so
+  # Homebrew's node (a rulesync dependency) can't win.
+  path=("$NVM_BIN" ${path:#$NVM_BIN})
+fi
+if [[ "$(command -v node)" == "$NVM_DIR"/* ]]; then
   NVM_OK=1
   note "Node $(node -v) is the default"
 else
-  print -P "    %F{yellow}couldn't switch to nvm's default Node — skipping global npm tools%f"
+  print -P "    %F{yellow}couldn't switch to nvm's default Node (node is ${$(command -v node):-missing}) — skipping global npm tools%f"
 fi
 
 # --- 5b. Global npm tools ---------------------------------------------------
