@@ -1,5 +1,21 @@
 # Personal Mac only (on top of Brewfile).
+#
+# Not here on purpose: Microsoft Office and Minecraft stay installed by hand
+# (the microsoft-office cask is the full suite and can't adopt the current copy).
 
+# --- CLI tools -------------------------------------------------------------
+brew "uv"                      # Python package manager
+
+# --- Apps ------------------------------------------------------------------
 cask "discord"
 cask "fastmail"
+cask "grok-bot"
+cask "keepingyouawake"
+cask "launchos"
 cask "zoom"                    # work Mac uses IT's copy (its installer won't replace it)
+
+# --- Mac App Store (sign in to the App Store first) ------------------------
+mas "CleanMyKeyboard", id: 6468120888
+mas "mymind", id: 1532801185
+mas "Privacy.com for Safari", id: 6449850851
+mas "TestFlight", id: 899247664
