@@ -54,19 +54,27 @@ The old Nix setup is preserved at tag `archive/nix-darwin`.
 
 **Remove Nix**
 
-8. Uninstall nix-darwin (restores the `/etc` files it replaced; this also
-   removes Touch ID for `sudo`):
+8. Uninstall nix-darwin (restores the `/etc` files it replaced). Use the copy
+   that's already installed; answer `y`:
    ```sh
-   sudo nix run nix-darwin#darwin-uninstaller
+   sudo /run/current-system/sw/bin/darwin-uninstaller
    ```
-9. Run `./install.sh` again. It turns Touch ID for `sudo` back on.
+   Its note that "`/nix/var/nix/profiles/system*` profiles still exist" doesn't
+   matter: step 11 deletes all of `/nix`.
+9. Run `./install.sh` again. It turns Touch ID for `sudo` back on if the
+   restored `/etc/pam.d/sudo_local` doesn't already have it.
 10. **Open a new terminal** and repeat the checks from step 7. Also check
     `which eza starship pnpm` all point at `/opt/homebrew/bin`.
 11. Uninstall Nix itself (removes the `/nix` volume and the Nix daemon):
     ```sh
     /nix/nix-installer uninstall
     ```
-12. Restart the Mac, open a terminal, check once more, and run
+    Then remove what it leaves behind (two small files and an empty folder):
+    ```sh
+    sudo rm -rf /etc/nix "/Applications/Nix Apps"
+    ```
+12. Restart the Mac (this also removes the empty `/nix` folder), open a
+    terminal, check once more, and run
     `scripts/audit-apps.sh` (every section should say "(none)").
 
 **Repo cleanup (once, from this Mac)**
