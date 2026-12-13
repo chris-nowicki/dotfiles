@@ -9,7 +9,6 @@ brew "uv"                      # Python package manager
 # --- Apps ------------------------------------------------------------------
 cask "discord"
 cask "fastmail"
-cask "grok-bot"
 cask "keepingyouawake"
 cask "launchos"
 cask "zoom"                    # work Mac uses IT's copy (its installer won't replace it)
