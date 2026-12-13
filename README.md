@@ -121,7 +121,7 @@ Things no script can do:
   - Control Center → **Spotlight** → Don't Show in Menu Bar
   - Control Center → **Siri** → Don't Show in Menu Bar
 - **Sign in and grant permissions:** 1Password, Raycast, Slack, Zoom, Google
-  Drive, CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
+  Drive (work Mac), CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
   Approve the accessibility / screen-recording prompts as they come up.
 - **Install by hand:**
   - Work Mac: the [Mintlify](https://mintlify.com/) desktop app (no Homebrew
@@ -141,7 +141,7 @@ Things no script can do:
 - **AltTab** replaces `⌘ Tab` with full window previews, including every window
   of every app (even minimized ones). Set it to take over `⌘ Tab`.
 - **Browsers:** Dia / Safari for everyday browsing, Google Chrome for work and
-  local development previews.
+  local development previews (work Mac only).
 - **Ghostty** is the terminal: Tokyo Night Storm, MesloLGS Nerd Font Mono 18,
   opacity 0.8, blur 10.
 - **Node** is managed by nvm (`nvm install <version>`, `nvm use <version>`).
