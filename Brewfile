@@ -29,7 +29,6 @@ cask "capcut"
 cask "chatgpt"
 cask "claude"                  # Claude desktop app (not Claude Code)
 cask "cleanshot"
-cask "codex"
 cask "elgato-camera-hub"
 cask "elgato-control-center"
 cask "elgato-stream-deck"

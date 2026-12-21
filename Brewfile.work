@@ -14,6 +14,7 @@ brew "pngquant"
 
 # --- Apps ------------------------------------------------------------------
 cask "bruno"                   # API client
+cask "cyberduck"               # SFTP/cloud storage client
 cask "google-chrome"           # work + local dev previews; personal uses Dia
 cask "google-drive"
 cask "linear"
