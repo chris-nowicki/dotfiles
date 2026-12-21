@@ -44,6 +44,7 @@ alias nb="npm run build"
 alias pd="pnpm run dev"
 alias pb="pnpm run build"
 alias lg="lazygit"
+alias cc="claude --dangerously-skip-permissions"
 
 # Git
 alias g="git"
