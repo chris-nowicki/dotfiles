@@ -130,6 +130,12 @@ Things no script can do:
     for the dock (the installed version is newer than Homebrew's)
   - Work Mac: **Zoom** comes from IT (Self Service); Homebrew's installer won't
     replace that copy. On the personal Mac it's in `Brewfile.personal`.
+- **Bring over Claude Code's memory** (what Claude learned per project). With
+  the old Mac's home folder reachable (mounted drive or a copied backup), run
+  `scripts/migrate-claude-memory.sh <old-home> --dry-run`, then again without
+  `--dry-run`. It copies only `~/.claude/projects/*/memory/` and never
+  overwrites. Memory is tied to each repo's full path, so clone repos to the
+  same locations as before.
 - **Check the macOS settings** (Dock, Finder, clock). Log out and back in if a
   change hasn't shown up.
 
