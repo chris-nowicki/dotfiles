@@ -37,7 +37,7 @@ cask "herdr-app"
 cask "logi-options+"
 cask "obs"
 cask "obsidian"
-cask "tinycast"                # app launcher, replaces Spotlight
+cask "raycast"                 # Raycast 2
 cask "rectangle-pro"
 cask "screen-studio"
 cask "slack"
