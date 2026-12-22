@@ -10,7 +10,7 @@ set -e -u -o pipefail
 
 DOTFILES="${0:A:h}"
 MACHINE_FILE="$HOME/.config/dotfiles/machine"
-STOW_PACKAGES=(zsh git ssh ghostty starship) # streamdeck is NOT stowed
+STOW_PACKAGES=(zsh git ssh ghostty starship claude) # streamdeck is NOT stowed
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y-%m-%d_%H%M%S)"
 FIRST_RUN=0
 BUNDLE_FAILED=0
@@ -147,6 +147,24 @@ elif brew list --cask claude-code >/dev/null 2>&1; then
   note "installed via Homebrew — run 'brew uninstall --cask claude-code', then re-run"
 else
   curl -fsSL https://claude.ai/install.sh | bash
+fi
+
+# The status line script is stowed from claude/. settings.json isn't stowed
+# (Claude Code rewrites it), so only add the statusLine entry if it's missing.
+# jq ships with macOS.
+CLAUDE_SETTINGS="$HOME/.claude/settings.json"
+[[ -s "$CLAUDE_SETTINGS" ]] || print '{}' > "$CLAUDE_SETTINGS"
+if ! jq empty "$CLAUDE_SETTINGS" 2>/dev/null; then
+  note "~/.claude/settings.json isn't valid JSON — status line not set"
+elif jq -e '.statusLine' "$CLAUDE_SETTINGS" >/dev/null; then
+  note "status line already set"
+else
+  settings_tmp="$(mktemp)"
+  jq '.statusLine = {type: "command", command: "bash ~/.claude/statusline-command.sh"}' \
+    "$CLAUDE_SETTINGS" > "$settings_tmp"
+  cat "$settings_tmp" > "$CLAUDE_SETTINGS" # keeps the file's permissions
+  rm "$settings_tmp"
+  note "status line added to ~/.claude/settings.json"
 fi
 
 # --- 7. Small things --------------------------------------------------------
