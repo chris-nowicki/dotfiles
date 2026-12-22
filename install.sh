@@ -188,5 +188,6 @@ cat <<'EOF'
 Next (see README "After the script"):
   1. Open a NEW terminal window and check the prompt, aliases and `git whoami`.
   2. SSH keys: ~/.ssh/id_ed25519 (+ ~/.ssh/id_ed25519_bc on work) -> GitHub.
-  3. Manual checklist: System Settings toggles, app sign-ins, Mintlify.
+  3. AI tools: git clone git@github.com:chris-nowicki/ai-dotfiles.git ~/AI-Tools && make -C ~/AI-Tools setup
+  4. Manual checklist: System Settings toggles, app sign-ins, Mintlify.
 EOF
