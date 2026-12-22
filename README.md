@@ -123,7 +123,7 @@ Things no script can do:
   - General → AutoFill & Passwords → turn off **AutoFill Passwords and Passkeys**
   - Control Center → **Spotlight** → Don't Show in Menu Bar
   - Control Center → **Siri** → Don't Show in Menu Bar
-- **Sign in and grant permissions:** 1Password, Raycast, Slack, Zoom, Google
+- **Sign in and grant permissions:** 1Password, Tinycast, Slack, Zoom, Google
   Drive (work Mac), CleanShot, Rectangle Pro, AltTab, Logi Options+, Elgato apps, etc.
   Approve the accessibility / screen-recording prompts as they come up.
 - **Install by hand:**
@@ -144,9 +144,7 @@ Things no script can do:
 
 ## App notes
 
-- **Raycast** replaces Spotlight (faster, and apps/folders come first, not web
-  results). Plugins: [1Password](https://www.raycast.com/khasbilegt/1password),
-  [Homebrew](https://www.raycast.com/nhojb/brew).
+- **Tinycast** is the app launcher, in place of Spotlight.
 - **AltTab** replaces `⌘ Tab` with full window previews, including every window
   of every app (even minimized ones). Set it to take over `⌘ Tab`.
 - **Browsers:** Dia / Safari for everyday browsing, Google Chrome for work and
