@@ -69,7 +69,12 @@ The first run asks **work or personal?** and saves the answer to
    ```sh
    git -C ~/Dotfiles remote set-url origin git@github.com:chris-nowicki/dotfiles.git
    ```
-4. Work through the [manual checklist](#manual-checklist).
+4. **Set up AI tools** (Claude Code rules, skills and, on work, the private work
+   vault and MCP servers). Needs the SSH key from step 2:
+   ```sh
+   git clone git@github.com:chris-nowicki/ai-dotfiles.git ~/AI-Tools && make -C ~/AI-Tools setup
+   ```
+5. Work through the [manual checklist](#manual-checklist).
 
 ## Daily use
 
