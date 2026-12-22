@@ -11,7 +11,10 @@ Config for two Apple Silicon Macs: a **work** laptop (user `chris.nowicki`) and 
 - **Apps / CLI tools:** Homebrew. `Brewfile` is shared; `Brewfile.work` and
   `Brewfile.personal` add machine-only items.
 - **Config files:** Stow packages, each mirroring `~`: `zsh/`, `git/`, `ssh/`,
-  `ghostty/`, `starship/`. Linked file-by-file (`stow --no-folding`).
+  `ghostty/`, `starship/`, `claude/`. Linked file-by-file (`stow --no-folding`).
+  `claude/` holds only the status line script. Never stow
+  `~/.claude/settings.json`: Claude Code rewrites it, and it differs per Mac.
+  `install.sh` adds just the `statusLine` entry when it's missing.
 - **`install.sh`:** idempotent setup. Reads the machine type from
   `~/.config/dotfiles/machine` (asks on first run), Touch ID sudo,
   `brew bundle --no-upgrade`, backs up conflicts to `~/.dotfiles-backup/<date>/`

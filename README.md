@@ -43,13 +43,15 @@ The first run asks **work or personal?** and saves the answer to
 
 1. Turns on **Touch ID for `sudo`** (asks for your password once).
 2. Installs `Brewfile` + `Brewfile.<machine>` with `brew bundle --no-upgrade`.
-3. Links the config packages (`zsh`, `git`, `ssh`, `ghostty`, `starship`) with
+3. Links the config packages (`zsh`, `git`, `ssh`, `ghostty`, `starship`, `claude`) with
    Stow. Anything already in the way is moved to `~/.dotfiles-backup/<date>/`,
    never deleted.
 4. Installs **nvm** (latest) and, only if there's no Node yet, the current
    **Node LTS**. Then installs any missing global npm tools from `npm-globals`
    + `npm-globals.<machine>` (work: the Mintlify CLI, `mint`; personal: the Cloudflare CLI, `cf`).
-5. Installs **Claude Code** with its native installer (it updates itself).
+5. Installs **Claude Code** with its native installer (it updates itself), and
+   points its status line at the linked `~/.claude/statusline-command.sh` if
+   `~/.claude/settings.json` has none yet.
 6. Creates `~/.hushlogin`.
 7. **First run only:** applies the macOS settings in `macos.sh`.
 
@@ -77,6 +79,7 @@ The first run asks **work or personal?** and saves the answer to
 | Change Git settings | Edit `git/.config/git/config` (work email: `git/.config/git/work`) |
 | Change SSH hosts | Edit `ssh/.ssh/config` |
 | Change Ghostty / Starship | Edit `ghostty/.config/ghostty/config` / `starship/.config/starship.toml` |
+| Change the Claude Code status line | Edit `claude/.claude/statusline-command.sh` (shows up on the next refresh) |
 | Add an app or CLI tool | Add a `cask "…"` / `brew "…"` / `mas "…", id: …` line to the right Brewfile, then `./install.sh` |
 | Remove an app or tool | Delete its line, then `brew uninstall <name>` (installs never remove anything) |
 | Add a global npm tool | Add the package name to `npm-globals` (both) or `npm-globals.work` / `.personal`, then `./install.sh` |
